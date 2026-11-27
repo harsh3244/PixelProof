@@ -79,7 +79,7 @@ graph TD
 
 - **GitHub Repository**: [harsh3244/PixelProof](https://github.com/harsh3244/PixelProof)
 - **Live GitHub Pages URL**: [https://harsh3244.github.io/PixelProof/](https://harsh3244.github.io/PixelProof/)
-
+- **OFF Campus Code**: 7UFCSD
 ---
 
 ## 💻 Local Development Setup
