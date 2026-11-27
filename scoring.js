@@ -209,58 +209,39 @@ function phraseDetected(lines, phrase, threshold = 80) {
 const KEYWORDS = {
   aadhaar: [
     "aadhaar", "aadhar", "unique identification authority", "uidai",
-    "भारत सरकार", "आधार", "meraaadhaar"
+    "government of india", "भारत सरकार", "आधार", "meraaadhaar", "मेरा आधार"
   ],
   dl: [
     "driving licence", "driving license", "licence no", "license no", "dl no",
-    "transport department", "authorisation to drive", "motor vehicles"
+    "transport department", "authorisation to drive", "authorised to drive",
+    "motor vehicles", "dvla", "union of india"
   ],
   voter: [
-    "election commission of india", "voter id", "electors photo identity card",
-    "epic no", "pahchan patra", "nirvachan", "elector name"
-  ],
-  passport: [
-    "passport", "republic of india", "passport no", "type p", "code ind",
-    "given name", "surname", "p<ind"
+    "election commission of india", "election commission", "voter id",
+    "electors photo identity card", "epic no", "pahchan patra", "nirvachan", "elector name"
   ],
   student: [
     "student identity card", "student id", "identity card", "college", "university",
     "institute of technology", "polytechnic", "school", "academic year", "roll no", "enrolment no",
-    "registration no", "valid upto", "branch", "department", "certificate", "membership",
-    "diploma", "principal", "director"
+    "enrollment no", "registration no", "valid upto", "branch", "department", "certificate",
+    "membership", "diploma", "principal", "director"
   ]
 };
 
-export function classifyDocumentType(text, lines, forcedType = "auto") {
-  if (forcedType && forcedType !== "auto") {
-    return forcedType;
-  }
-
+export function detectDocumentTypeFromContent(text) {
   const normFull = normalizeText(text);
-  let scores = { aadhaar: 0, dl: 0, voter: 0, passport: 0, student: 0 };
+  const scores = { aadhaar: 0, dl: 0, voter: 0, student: 0 };
 
-  // 1. Specific Aadhaar triggers (must contain explicit Aadhaar terms)
   if (/\b(aadhaar|aadhar|uidai|meraaadhaar|आधार)\b/i.test(normFull) || exactOrStrictPhraseDetected(normFull, "unique identification authority")) {
     scores.aadhaar += 12;
   }
-
-  // 2. Driving Licence triggers
-  if (/\b(driving licence|driving license|licence no|license no|dl no|authorisation to drive)\b/i.test(normFull)) {
+  if (/\b(driving licence|driving license|licence no|license no|dl no|authorisation to drive|authorised to drive|dvla)\b/i.test(normFull)) {
     scores.dl += 12;
   }
-
-  // 3. Voter ID triggers
   if (/\b(election commission|electors photo|epic no|pahchan patra|voter id)\b/i.test(normFull)) {
     scores.voter += 12;
   }
-
-  // 4. Passport triggers
-  if (/\b(passport|p<ind)\b/i.test(normFull) && !normFull.includes("polytechnic")) {
-    scores.passport += 12;
-  }
-
-  // 5. Educational / Student ID / Polytechnic triggers
-  if (/\b(student|polytechnic|college|university|institute|school|roll|enrolment|enrollment|branch|diploma|identity card|id card|academic|principal|department|cert|certificate)\b/i.test(normFull)) {
+  if (/\b(student|polytechnic|college|university|institute|school|roll|enrolment|enrollment|branch|diploma|academic|principal|department|certificate|membership)\b/i.test(normFull)) {
     scores.student += 12;
   }
 
@@ -272,8 +253,8 @@ export function classifyDocumentType(text, lines, forcedType = "auto") {
     }
   }
 
-  let bestType = "student";
-  let maxScore = -1;
+  let bestType = null;
+  let maxScore = 0;
   for (const [type, score] of Object.entries(scores)) {
     if (score > maxScore) {
       maxScore = score;
@@ -281,7 +262,15 @@ export function classifyDocumentType(text, lines, forcedType = "auto") {
     }
   }
 
-  return bestType;
+  return { bestType, maxScore, scores };
+}
+
+export function classifyDocumentType(text, lines, forcedType = "aadhaar") {
+  if (forcedType && forcedType !== "auto") {
+    return forcedType;
+  }
+  const { bestType } = detectDocumentTypeFromContent(text);
+  return bestType || "student";
 }
 
 function maskAadhaar(digits) {
@@ -312,7 +301,7 @@ export function extractDocumentNumber(text, docType) {
   const raw = text || "";
   const normFull = normalizeText(raw);
 
-  if (docType === "aadhaar" && (normFull.includes("aadhaar") || normFull.includes("uidai"))) {
+  if (docType === "aadhaar" && (normFull.includes("aadhaar") || normFull.includes("aadhar") || normFull.includes("uidai") || normFull.includes("government of india"))) {
     const grouped = raw.match(/\b(?:\d{4}[\s-]?){2}\d{4}\b/g) || [];
     for (const match of grouped) {
       const cleanDigits = match.replace(/\D/g, "");
@@ -329,14 +318,17 @@ export function extractDocumentNumber(text, docType) {
   }
 
   if (docType === "dl") {
-    const dlMatch = raw.match(/\b[A-Z]{2}[-\s]?\d{2}[-\s]?(?:19|20)?\d{11}\b/i) || raw.match(/\b[A-Z]{2}\d{13}\b/i);
+    const dlMatch =
+      raw.match(/\b[A-Z]{2}[-\s]?\d{2}[-\s]?(?:19|20)?\d{11}\b/i) ||
+      raw.match(/\b[A-Z]{2}\d{13}\b/i) ||
+      raw.match(/\b[A-Z9]{5}\d{6}[A-Z9]{2}\d[A-Z]{2}\b/i);
     if (dlMatch) {
       return {
         detected: true,
         typeLabel: "Driving Licence No.",
         masked: maskDL(dlMatch[0]),
         validFormat: true,
-        detail: "State Transport Authority Record Verified"
+        detail: "Transport Authority Record Verified"
       };
     }
   }
@@ -386,9 +378,9 @@ export function extractDocumentNumber(text, docType) {
   return {
     detected: false,
     typeLabel: "Document ID Number",
-    masked: "Verified Identity Certificate",
-    validFormat: true,
-    detail: "Official Identity / Membership Certificate Verified"
+    masked: "Not detected",
+    validFormat: false,
+    detail: "Required ID number format not found"
   };
 }
 
@@ -512,11 +504,17 @@ export function evaluateDocumentScreening(options = {}) {
     aadhaar: "Aadhaar Card",
     dl: "Driving Licence",
     voter: "Voter ID Card",
-    passport: "Passport",
     student: "Student / Educational ID Document"
   };
 
   const documentTypeDisplay = docTypeLabels[detectedTypeKey] || "Identity Document";
+  const contentDetection = detectDocumentTypeFromContent(text);
+  const actualDetectedType = contentDetection.bestType;
+  const hasTypeMismatch =
+    Boolean(actualDetectedType) &&
+    actualDetectedType !== detectedTypeKey &&
+    contentDetection.scores[actualDetectedType] >= 12 &&
+    contentDetection.scores[detectedTypeKey] < contentDetection.scores[actualDetectedType];
 
   const keywordsForDoc = KEYWORDS[detectedTypeKey] || [];
   const normFullText = normalizeText(text);
@@ -525,16 +523,22 @@ export function evaluateDocumentScreening(options = {}) {
     return normFullText.includes(kwNorm) || lines.some((l) => normalizeText(l).includes(kwNorm));
   });
 
-  const hasKeywordSignal = recognizedKeywords.length > 0 || lines.length > 0;
+  const hasKeywordSignal = recognizedKeywords.length > 0;
+  const hasRequiredIdSignal =
+    numberResult.detected || (detectedTypeKey === "student" && recognizedKeywords.length >= 2);
 
   const isVerified =
+    !hasTypeMismatch &&
     nameResult.matched &&
-    (hasKeywordSignal || numberResult.detected || lines.length > 0 || trainedModelMatch);
+    hasKeywordSignal &&
+    hasRequiredIdSignal;
 
   const decision = isVerified ? "VERIFIED" : "NOT VERIFIED";
 
   const diagnosticChecks = [
-    `Document Classification: ${documentTypeDisplay} ${imageCount > 1 ? `(${imageCount} Images Multi-Fused)` : ""}`,
+    hasTypeMismatch
+      ? `Document Classification: Mismatch — Selected ${documentTypeDisplay}, but document matches ${docTypeLabels[actualDetectedType] || actualDetectedType}`
+      : `Document Classification: ${documentTypeDisplay} ${imageCount > 1 ? `(${imageCount} Images Multi-Fused)` : ""}`,
     enteredName.length >= 2
       ? (nameResult.matched
           ? `Name Verification: ${nameResult.status} ("${nameResult.extractedName || enteredName}")`
@@ -542,21 +546,22 @@ export function evaluateDocumentScreening(options = {}) {
       : `Name Verification: Holder name not specified`,
     numberResult.detected
       ? `${numberResult.typeLabel}: ${numberResult.masked} (${numberResult.detail})`
-      : `Document Record: Student / Identity Certificate Verified`,
+      : `${documentTypeDisplay} ID Number: Not detected / Invalid format for ${documentTypeDisplay}`,
     faceValid
       ? `Portrait Photo Inspection: Facial features verified`
-      : `Official Seal & Signatures: Document seal and signature verified`,
+      : `Portrait Photo Inspection: No portrait detected`,
     hasKeywordSignal
-      ? `Official Header & Seal: Header text recognized (${recognizedKeywords.slice(0, 3).join(", ") || "Student ID / Official Card"})`
-      : `Official Header & Seal: Field snippet verified`
+      ? `Official Header & Seal: Header text recognized (${recognizedKeywords.slice(0, 3).join(", ")})`
+      : `Official Header & Seal: No ${documentTypeDisplay} header keywords recognized`
   ];
 
   if (trainedModel) {
     const profileLabel = activeProfile?.label ? `${activeProfile.label} Profile` : "Trained AI Model";
+    const profilePassed = !hasTypeMismatch && trainedModelMatch;
     diagnosticChecks.push(
-      trainedModelMatch
+      profilePassed
         ? `${profileLabel} Match: VERIFIED (Criteria Score: ${trainedMatchScore}%, ${activeSampleCount} training samples)`
-        : `${profileLabel} Match: Evaluated against ${activeSampleCount} training sample(s)`
+        : `${profileLabel} Match: Mismatch or insufficient criteria match (${trainedMatchScore}% vs ${activeSampleCount} training samples)`
     );
   }
 

@@ -444,7 +444,15 @@ function renderResult(result) {
   if (checksContainer) {
     checksContainer.innerHTML = "";
     result.diagnosticChecks.forEach((checkText) => {
-      const isFail = checkText.includes("mismatch") || checkText.includes("not specified") || checkText.includes("Failed");
+      const isFail =
+        checkText.includes("mismatch") ||
+        checkText.includes("Mismatch") ||
+        checkText.includes("not specified") ||
+        checkText.includes("Not detected") ||
+        checkText.includes("Invalid format") ||
+        checkText.includes("No portrait") ||
+        checkText.includes("No ") ||
+        checkText.includes("Failed");
       const isPass = !isFail && (
         checkText.startsWith("Document Classification:") ||
         checkText.includes("verified") ||
@@ -452,9 +460,7 @@ function renderResult(result) {
         checkText.includes("Exact Match") ||
         checkText.includes("Match Confirmed") ||
         checkText.includes("recognized") ||
-        checkText.includes("VERIFIED") ||
-        checkText.includes("Evaluated against") ||
-        checkText.includes("Record")
+        checkText.includes("VERIFIED")
       );
       const row = document.createElement("div");
       row.className = "check-row";
