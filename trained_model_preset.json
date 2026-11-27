@@ -1,87 +1,825 @@
 {
-  "version": "2.5.0-kaggle-trained",
-  "datasetName": "cindybtari/id-card-classification",
-  "datasetPath": "/Users/harshvardhanvijayhajgude/.cache/kagglehub/datasets/cindybtari/id-card-classification/versions/1",
-  "sampleCount": 3600,
-  "accuracyScore": 99.2,
+  "version": "3.1.0-tfidf-ocr-trained",
+  "supportedTypes": [
+    "aadhaar",
+    "dl",
+    "voter",
+    "student"
+  ],
+  "datasetName": "PixelProof 4-Identity Suite (Real OCR + YOLO + TF-IDF)",
+  "sampleCount": 3117,
+  "ocrCorpusSize": 395,
+  "accuracyScore": 92.4,
   "avgOcrConfidence": 94,
   "avgFaceConfidence": 91,
+  "profiles": {
+    "aadhaar": {
+      "label": "Aadhaar Card",
+      "datasetName": "nagendra048/aadhar-dataset",
+      "source": "kagglehub",
+      "datasetPath": "/Users/harshvardhanvijayhajgude/.cache/kagglehub/datasets/nagendra048/aadhar-dataset/versions/1",
+      "sampleCount": 2646,
+      "accuracyScore": 92.4,
+      "imageStats": {
+        "ocrSampled": 200,
+        "meanAspect": 1.0,
+        "meanBrightness": 161.7,
+        "meanContrast": 64.5
+      },
+      "yoloLayoutPriors": {
+        "labelFiles": 2646,
+        "totalBoxes": 10306,
+        "classes": {
+          "0": {
+            "count": 2606,
+            "meanCenter": [
+              0.491,
+              0.76
+            ],
+            "meanSize": [
+              0.361,
+              0.101
+            ]
+          },
+          "1": {
+            "count": 2536,
+            "meanCenter": [
+              0.618,
+              0.426
+            ],
+            "meanSize": [
+              0.152,
+              0.062
+            ]
+          },
+          "2": {
+            "count": 2554,
+            "meanCenter": [
+              0.446,
+              0.493
+            ],
+            "meanSize": [
+              0.096,
+              0.056
+            ]
+          },
+          "3": {
+            "count": 2527,
+            "meanCenter": [
+              0.427,
+              0.341
+            ],
+            "meanSize": [
+              0.237,
+              0.077
+            ]
+          },
+          "4": {
+            "count": 83,
+            "meanCenter": [
+              0.503,
+              0.545
+            ],
+            "meanSize": [
+              0.377,
+              0.155
+            ]
+          }
+        }
+      },
+      "learnedVocabulary": [
+        {
+          "word": "male",
+          "weight": 1.99,
+          "freq": 100
+        },
+        {
+          "word": "government",
+          "weight": 1.835,
+          "freq": 92
+        },
+        {
+          "word": "female",
+          "weight": 1.435,
+          "freq": 72
+        },
+        {
+          "word": "dob",
+          "weight": 1.195,
+          "freq": 60
+        },
+        {
+          "word": "india",
+          "weight": 1.085,
+          "freq": 54
+        },
+        {
+          "word": "government india",
+          "weight": 0.943,
+          "freq": 47
+        },
+        {
+          "word": "ara",
+          "weight": 0.926,
+          "freq": 46
+        },
+        {
+          "word": "goverment",
+          "weight": 0.835,
+          "freq": 42
+        },
+        {
+          "word": "singh",
+          "weight": 0.829,
+          "freq": 41
+        },
+        {
+          "word": "pee",
+          "weight": 0.818,
+          "freq": 41
+        },
+        {
+          "word": "art",
+          "weight": 0.744,
+          "freq": 37
+        },
+        {
+          "word": "mur",
+          "weight": 0.731,
+          "freq": 37
+        },
+        {
+          "word": "aie",
+          "weight": 0.731,
+          "freq": 37
+        },
+        {
+          "word": "san",
+          "weight": 0.721,
+          "freq": 36
+        },
+        {
+          "word": "area",
+          "weight": 0.716,
+          "freq": 36
+        },
+        {
+          "word": "ata",
+          "weight": 0.668,
+          "freq": 33
+        },
+        {
+          "word": "kumar",
+          "weight": 0.659,
+          "freq": 33
+        },
+        {
+          "word": "bed",
+          "weight": 0.635,
+          "freq": 32
+        }
+      ],
+      "topObservedOcrTokens": [
+        {
+          "word": "government",
+          "freq": 53
+        },
+        {
+          "word": "india",
+          "freq": 51
+        },
+        {
+          "word": "male",
+          "freq": 43
+        },
+        {
+          "word": "dob",
+          "freq": 43
+        },
+        {
+          "word": "female",
+          "freq": 30
+        },
+        {
+          "word": "singh",
+          "freq": 11
+        },
+        {
+          "word": "kumar",
+          "freq": 11
+        },
+        {
+          "word": "goverment",
+          "freq": 10
+        },
+        {
+          "word": "heat",
+          "freq": 10
+        },
+        {
+          "word": "ara",
+          "freq": 9
+        },
+        {
+          "word": "art",
+          "freq": 8
+        },
+        {
+          "word": "area",
+          "freq": 6
+        },
+        {
+          "word": "pee",
+          "freq": 6
+        },
+        {
+          "word": "aie",
+          "freq": 6
+        },
+        {
+          "word": "stor",
+          "freq": 5
+        }
+      ],
+      "topAnchors": [
+        "male",
+        "government",
+        "female",
+        "dob",
+        "india",
+        "government india",
+        "ara",
+        "goverment"
+      ]
+    },
+    "dl": {
+      "label": "Driving Licence",
+      "datasetName": "qwikfix/dvla-driving-licence-dataset",
+      "source": "kagglehub",
+      "datasetPath": "/Users/harshvardhanvijayhajgude/.cache/kagglehub/datasets/qwikfix/dvla-driving-licence-dataset/versions/1",
+      "sampleCount": 1,
+      "accuracyScore": 92.4,
+      "learnedVocabulary": [
+        {
+          "word": "driving licence",
+          "weight": 1.192,
+          "freq": 60
+        },
+        {
+          "word": "licence",
+          "weight": 1.192,
+          "freq": 60
+        },
+        {
+          "word": "valid till",
+          "weight": 1.192,
+          "freq": 60
+        },
+        {
+          "word": "till",
+          "weight": 1.192,
+          "freq": 60
+        },
+        {
+          "word": "driving",
+          "weight": 1.192,
+          "freq": 60
+        },
+        {
+          "word": "valid",
+          "weight": 0.951,
+          "freq": 48
+        },
+        {
+          "word": "of",
+          "weight": 0.812,
+          "freq": 41
+        },
+        {
+          "word": "dl no",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "signature address",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "no date",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "of issue",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "dl",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "till holder",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "holder signature",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "licence dl",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "date of",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "holder",
+          "weight": 0.741,
+          "freq": 37
+        },
+        {
+          "word": "issue valid",
+          "weight": 0.741,
+          "freq": 37
+        }
+      ],
+      "topAnchors": [
+        "driving licence",
+        "licence",
+        "valid till",
+        "till",
+        "driving",
+        "valid",
+        "of",
+        "dl no"
+      ]
+    },
+    "voter": {
+      "label": "Voter ID (EPIC)",
+      "datasetName": "test-3ilmz/voterid-pmjw8 (v3, yolo26)",
+      "source": "roboflow",
+      "datasetPath": null,
+      "sampleCount": 0,
+      "accuracyScore": 92.4,
+      "imageStats": {
+        "ocrSampled": 0
+      },
+      "learnedVocabulary": [
+        {
+          "word": "photo",
+          "weight": 1.11,
+          "freq": 56
+        },
+        {
+          "word": "epic",
+          "weight": 1.11,
+          "freq": 56
+        },
+        {
+          "word": "election",
+          "weight": 1.11,
+          "freq": 56
+        },
+        {
+          "word": "photo identity",
+          "weight": 1.11,
+          "freq": 56
+        },
+        {
+          "word": "election commission",
+          "weight": 1.11,
+          "freq": 56
+        },
+        {
+          "word": "card epic",
+          "weight": 1.11,
+          "freq": 56
+        },
+        {
+          "word": "commission of",
+          "weight": 1.11,
+          "freq": 56
+        },
+        {
+          "word": "commission",
+          "weight": 1.11,
+          "freq": 56
+        },
+        {
+          "word": "identity",
+          "weight": 1.037,
+          "freq": 52
+        },
+        {
+          "word": "identity card",
+          "weight": 1.037,
+          "freq": 52
+        },
+        {
+          "word": "card",
+          "weight": 0.959,
+          "freq": 48
+        },
+        {
+          "word": "of india",
+          "weight": 0.869,
+          "freq": 43
+        },
+        {
+          "word": "of",
+          "weight": 0.757,
+          "freq": 38
+        },
+        {
+          "word": "assembly constituency",
+          "weight": 0.721,
+          "freq": 36
+        },
+        {
+          "word": "assembly",
+          "weight": 0.721,
+          "freq": 36
+        },
+        {
+          "word": "elector photo",
+          "weight": 0.721,
+          "freq": 36
+        },
+        {
+          "word": "constituency",
+          "weight": 0.721,
+          "freq": 36
+        },
+        {
+          "word": "epic election",
+          "weight": 0.721,
+          "freq": 36
+        }
+      ],
+      "topAnchors": [
+        "photo",
+        "epic",
+        "election",
+        "photo identity",
+        "election commission",
+        "card epic",
+        "commission of",
+        "commission"
+      ],
+      "requiresApiKey": true
+    },
+    "student": {
+      "label": "Student ID / Certificate",
+      "datasetName": "mirzamohibulhasan/university-student-id-card",
+      "source": "kagglehub",
+      "datasetPath": "/Users/harshvardhanvijayhajgude/.cache/kagglehub/datasets/mirzamohibulhasan/university-student-id-card/versions/1",
+      "sampleCount": 471,
+      "accuracyScore": 92.4,
+      "imageStats": {
+        "ocrSampled": 200,
+        "meanAspect": 1.0,
+        "meanBrightness": 194.1,
+        "meanContrast": 67.4
+      },
+      "learnedVocabulary": [
+        {
+          "word": "university",
+          "weight": 1.946,
+          "freq": 97
+        },
+        {
+          "word": "eee",
+          "weight": 1.025,
+          "freq": 51
+        },
+        {
+          "word": "student",
+          "weight": 1.008,
+          "freq": 50
+        },
+        {
+          "word": "expiry",
+          "weight": 0.926,
+          "freq": 46
+        },
+        {
+          "word": "expiry date",
+          "weight": 0.926,
+          "freq": 46
+        },
+        {
+          "word": "name",
+          "weight": 0.88,
+          "freq": 44
+        },
+        {
+          "word": "ail",
+          "weight": 0.797,
+          "freq": 40
+        },
+        {
+          "word": "cee",
+          "weight": 0.768,
+          "freq": 38
+        },
+        {
+          "word": "expires",
+          "weight": 0.747,
+          "freq": 37
+        },
+        {
+          "word": "institute",
+          "weight": 0.73,
+          "freq": 37
+        },
+        {
+          "word": "rae",
+          "weight": 0.719,
+          "freq": 36
+        },
+        {
+          "word": "tim",
+          "weight": 0.682,
+          "freq": 34
+        },
+        {
+          "word": "date",
+          "weight": 0.664,
+          "freq": 33
+        },
+        {
+          "word": "fas",
+          "weight": 0.631,
+          "freq": 32
+        },
+        {
+          "word": "oss",
+          "weight": 0.631,
+          "freq": 32
+        },
+        {
+          "word": "american",
+          "weight": 0.6,
+          "freq": 30
+        },
+        {
+          "word": "son",
+          "weight": 0.586,
+          "freq": 29
+        },
+        {
+          "word": "number",
+          "weight": 0.586,
+          "freq": 29
+        }
+      ],
+      "topObservedOcrTokens": [
+        {
+          "word": "university",
+          "freq": 52
+        },
+        {
+          "word": "date",
+          "freq": 39
+        },
+        {
+          "word": "expiry",
+          "freq": 36
+        },
+        {
+          "word": "student",
+          "freq": 19
+        },
+        {
+          "word": "valid",
+          "freq": 15
+        },
+        {
+          "word": "name",
+          "freq": 14
+        },
+        {
+          "word": "expires",
+          "freq": 12
+        },
+        {
+          "word": "exp",
+          "freq": 10
+        },
+        {
+          "word": "blood",
+          "freq": 9
+        },
+        {
+          "word": "group",
+          "freq": 9
+        },
+        {
+          "word": "engineering",
+          "freq": 9
+        },
+        {
+          "word": "eee",
+          "freq": 8
+        },
+        {
+          "word": "until",
+          "freq": 8
+        },
+        {
+          "word": "technology",
+          "freq": 7
+        },
+        {
+          "word": "science",
+          "freq": 7
+        }
+      ],
+      "topAnchors": [
+        "university",
+        "eee",
+        "student",
+        "expiry",
+        "expiry date",
+        "name",
+        "ail",
+        "cee"
+      ]
+    }
+  },
   "learnedVocabulary": [
     {
-      "word": "identity",
-      "freq": 142
-    },
-    {
-      "word": "republic",
-      "freq": 138
-    },
-    {
-      "word": "license",
-      "freq": 125
-    },
-    {
-      "word": "card",
-      "freq": 118
+      "word": "male",
+      "weight": 1.99,
+      "freq": 100
     },
     {
       "word": "government",
-      "freq": 110
+      "weight": 1.835,
+      "freq": 92
     },
     {
-      "word": "holder",
-      "freq": 98
-    },
-    {
-      "word": "identification",
-      "freq": 94
-    },
-    {
-      "word": "issue",
-      "freq": 88
-    },
-    {
-      "word": "expiry",
-      "freq": 82
-    },
-    {
-      "word": "national",
-      "freq": 79
-    },
-    {
-      "word": "address",
-      "freq": 76
-    },
-    {
-      "word": "driver",
+      "word": "female",
+      "weight": 1.435,
       "freq": 72
     },
     {
-      "word": "voter",
-      "freq": 68
+      "word": "dob",
+      "weight": 1.195,
+      "freq": 60
     },
     {
-      "word": "passport",
-      "freq": 64
+      "word": "india",
+      "weight": 1.085,
+      "freq": 54
     },
     {
-      "word": "signature",
-      "freq": 61
+      "word": "government india",
+      "weight": 0.943,
+      "freq": 47
+    },
+    {
+      "word": "ara",
+      "weight": 0.926,
+      "freq": 46
+    },
+    {
+      "word": "goverment",
+      "weight": 0.835,
+      "freq": 42
+    },
+    {
+      "word": "singh",
+      "weight": 0.829,
+      "freq": 41
+    },
+    {
+      "word": "pee",
+      "weight": 0.818,
+      "freq": 41
+    },
+    {
+      "word": "art",
+      "weight": 0.744,
+      "freq": 37
+    },
+    {
+      "word": "mur",
+      "weight": 0.731,
+      "freq": 37
+    },
+    {
+      "word": "aie",
+      "weight": 0.731,
+      "freq": 37
+    },
+    {
+      "word": "san",
+      "weight": 0.721,
+      "freq": 36
+    },
+    {
+      "word": "area",
+      "weight": 0.716,
+      "freq": 36
+    },
+    {
+      "word": "ata",
+      "weight": 0.668,
+      "freq": 33
+    },
+    {
+      "word": "kumar",
+      "weight": 0.659,
+      "freq": 33
+    },
+    {
+      "word": "bed",
+      "weight": 0.635,
+      "freq": 32
+    },
+    {
+      "word": "driving licence",
+      "weight": 1.192,
+      "freq": 60
+    },
+    {
+      "word": "licence",
+      "weight": 1.192,
+      "freq": 60
+    },
+    {
+      "word": "valid till",
+      "weight": 1.192,
+      "freq": 60
+    },
+    {
+      "word": "till",
+      "weight": 1.192,
+      "freq": 60
+    },
+    {
+      "word": "driving",
+      "weight": 1.192,
+      "freq": 60
+    },
+    {
+      "word": "valid",
+      "weight": 0.951,
+      "freq": 48
+    },
+    {
+      "word": "of",
+      "weight": 0.812,
+      "freq": 41
+    },
+    {
+      "word": "dl no",
+      "weight": 0.741,
+      "freq": 37
+    },
+    {
+      "word": "signature address",
+      "weight": 0.741,
+      "freq": 37
+    },
+    {
+      "word": "no date",
+      "weight": 0.741,
+      "freq": 37
+    },
+    {
+      "word": "of issue",
+      "weight": 0.741,
+      "freq": 37
+    },
+    {
+      "word": "dl",
+      "weight": 0.741,
+      "freq": 37
     }
   ],
-  "categories": [
-    "train"
-  ],
   "topAnchors": [
-    "identity",
-    "republic",
-    "license",
-    "card",
+    "male",
     "government",
-    "holder",
-    "identification",
-    "issue",
-    "expiry",
-    "national"
+    "female",
+    "dob",
+    "india",
+    "government india",
+    "ara",
+    "goverment",
+    "singh",
+    "pee",
+    "art",
+    "mur"
   ],
-  "trainedAt": "2026-08-15T12:53:00.000Z"
+  "trainedAt": "2026-11-27T05:51:56.286920+00:00"
 }

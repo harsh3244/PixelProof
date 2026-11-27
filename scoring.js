@@ -468,7 +468,7 @@ export function evaluateDocumentScreening(options = {}) {
     text = "",
     lines = [],
     enteredName = "",
-    documentType = "auto",
+    documentType = "aadhaar",
     faceStatus = "uncertain",
     quality = {},
     trainedModel = null,
@@ -480,21 +480,30 @@ export function evaluateDocumentScreening(options = {}) {
   const nameResult = compareName(enteredName, lines);
   const faceValid = faceStatus === true || faceStatus === "detected" || quality.photoRegionLikely === true;
 
-  // Check against Trained AI Model Vocabulary & Anchors if model exists
+  // Check against per-identity Trained AI Model profile (or global vocabulary fallback)
   let trainedModelMatch = false;
   let trainedMatchScore = 0;
   let matchedVocabularyCount = 0;
+  const activeProfile = trainedModel?.profiles?.[detectedTypeKey] || null;
+  const activeSampleCount = activeProfile?.sampleCount || trainedModel?.sampleCount || 0;
 
-  if (trainedModel && trainedModel.learnedVocabulary) {
+  if (trainedModel && (activeProfile?.learnedVocabulary || trainedModel.learnedVocabulary)) {
     const fullNormalized = normalizeText(text);
-    const learnedList = trainedModel.learnedVocabulary || [];
+    const learnedList = activeProfile?.learnedVocabulary || trainedModel.learnedVocabulary || [];
+    let totalWeight = 0;
+    let matchedWeight = 0;
+
     for (const item of learnedList) {
+      const w = typeof item.weight === "number" ? item.weight : 1;
+      totalWeight += w;
       if (item.word && fullNormalized.includes(item.word)) {
         matchedVocabularyCount++;
+        matchedWeight += w;
       }
     }
-    if (learnedList.length > 0) {
-      trainedMatchScore = Math.round((matchedVocabularyCount / Math.min(10, learnedList.length)) * 100);
+    if (learnedList.length > 0 && totalWeight > 0) {
+      const weightedPct = Math.round((matchedWeight / Math.min(totalWeight, 6.0)) * 100);
+      trainedMatchScore = Math.min(100, weightedPct);
       trainedModelMatch = trainedMatchScore >= 15 || matchedVocabularyCount >= 2;
     }
   }
@@ -543,10 +552,11 @@ export function evaluateDocumentScreening(options = {}) {
   ];
 
   if (trainedModel) {
+    const profileLabel = activeProfile?.label ? `${activeProfile.label} Profile` : "Trained AI Model";
     diagnosticChecks.push(
       trainedModelMatch
-        ? `Trained AI Model Pattern Match: VERIFIED (Learned Vocabulary Score: ${trainedMatchScore}%)`
-        : `Trained AI Model Pattern Match: Evaluated against ${trainedModel.sampleCount} training sample(s)`
+        ? `${profileLabel} Match: VERIFIED (Criteria Score: ${trainedMatchScore}%, ${activeSampleCount} training samples)`
+        : `${profileLabel} Match: Evaluated against ${activeSampleCount} training sample(s)`
     );
   }
 

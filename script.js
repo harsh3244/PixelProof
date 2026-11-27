@@ -7,7 +7,7 @@
 import { extractOcrText, extractOcrTextFromMultiple, rotateImageFile } from "./ocr.js?v=2.5.1";
 import { detectFaceInImage } from "./faceDetection.js?v=2.5.1";
 import { analyzeImageQuality, evaluateDocumentScreening, ENGINE_INTEGRITY_SEAL } from "./scoring.js?v=2.5.1";
-import { getTrainedModel, saveTrainedModel, clearTrainedModel, trainModelFromImages } from "./trainer.js?v=2.5.1";
+import { getTrainedModel, loadPretrainedPreset, saveTrainedModel, clearTrainedModel, trainModelFromImages } from "./trainer.js?v=3.0.0";
 
 // Execute initial integrity verification check
 if (typeof ENGINE_INTEGRITY_SEAL !== "undefined") {
@@ -25,7 +25,7 @@ const state = {
   previewUrls: [],
   analyzing: false,
   training: false,
-  selectedDocType: "auto",
+  selectedDocType: "aadhaar",
   activeMode: "verify",
   trainedModel: null
 };
@@ -78,6 +78,35 @@ const clearModelBtn = document.getElementById("clearModelBtn");
 const imageControls = document.getElementById("imageControls");
 const rotateLeftBtn = document.getElementById("rotateLeftBtn");
 const rotateRightBtn = document.getElementById("rotateRightBtn");
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+
+// Theme Management
+const STORAGE_KEY_THEME = "pixelproof_theme";
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(STORAGE_KEY_THEME, theme);
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+  if (savedTheme === "dark" || savedTheme === "light") {
+    applyTheme(savedTheme);
+  } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+    applyTheme("dark");
+  } else {
+    applyTheme("light");
+  }
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+  }
+}
+
+initTheme();
 
 // Initialize Holder Name and Trained Model from Storage
 function initStorage() {
@@ -100,6 +129,13 @@ function initStorage() {
 
   state.trainedModel = getTrainedModel();
   updateTrainedModelUI();
+
+  loadPretrainedPreset().then((preset) => {
+    if (preset) {
+      state.trainedModel = preset;
+      updateTrainedModelUI();
+    }
+  });
 }
 
 initStorage();
@@ -145,7 +181,7 @@ function clearResultUI() {
     checksContainer.innerHTML = `
       <div class="check-row">
         <span class="check-icon">&bull;</span>
-        <span>Upload document image(s) and click 'Run Verification'.</span>
+        <span>Upload document image(s) and click 'Verify Document'.</span>
       </div>`;
   }
 }
@@ -172,6 +208,7 @@ function resetState() {
     multiImageGallery.classList.add("hidden");
   }
   if (imageControls) imageControls.style.display = "none";
+  if (dropzone) dropzone.classList.remove("compact");
   if (dropzonePrompt) dropzonePrompt.style.display = "flex";
   if (fileInput) fileInput.value = "";
   if (trainingProgressBar) trainingProgressBar.classList.add("hidden");
@@ -192,6 +229,7 @@ function renderGallery() {
     multiImageGallery.classList.add("hidden");
     if (previewImage) previewImage.classList.add("hidden");
     if (imageControls) imageControls.style.display = "none";
+    if (dropzone) dropzone.classList.remove("compact");
     if (dropzonePrompt) dropzonePrompt.style.display = "flex";
     return;
   }
@@ -201,6 +239,7 @@ function renderGallery() {
 
   if (state.files.length === 1 && state.files[0].type !== "application/pdf") {
     // Single image view
+    if (dropzone) dropzone.classList.remove("compact");
     multiImageGallery.classList.add("hidden");
     const url = URL.createObjectURL(state.files[0]);
     state.previewUrls.push(url);
@@ -215,7 +254,8 @@ function renderGallery() {
     return;
   }
 
-  // Multi-image gallery grid
+  // Multi-image gallery grid (or single PDF)
+  if (dropzone) dropzone.classList.add("compact");
   if (previewImage) previewImage.classList.add("hidden");
   if (imageControls) imageControls.style.display = "none";
   multiImageGallery.classList.remove("hidden");
@@ -224,21 +264,34 @@ function renderGallery() {
     const card = document.createElement("div");
     card.className = "thumb-card";
 
+    const isPdf = file.type === "application/pdf";
     const rot = state.rotationAngles[idx] || 0;
     const scale = (rot === 90 || rot === 270) ? 0.75 : 1;
-    const url = URL.createObjectURL(file);
-    state.previewUrls.push(url);
+    let previewHtml = "";
+
+    if (isPdf) {
+      previewHtml = `
+        <div class="pdf-thumb-placeholder">
+          <span class="pdf-thumb-badge">PDF</span>
+          <span>${file.name || "Document.pdf"}</span>
+        </div>
+      `;
+    } else {
+      const url = URL.createObjectURL(file);
+      state.previewUrls.push(url);
+      previewHtml = `<img src="${url}" style="transform:rotate(${rot}deg) scale(${scale});" alt="${file.name || 'Document'}" />`;
+    }
 
     card.innerHTML = `
       <div class="thumb-header">
         <span class="thumb-badge">#${idx + 1}</span>
         <div class="thumb-actions">
-          <button type="button" class="thumb-btn rotate-thumb" data-idx="${idx}" title="Rotate 90°">&#x21BB;</button>
-          <button type="button" class="thumb-btn remove-thumb" data-idx="${idx}" title="Remove image">&times;</button>
+          ${isPdf ? "" : `<button type="button" class="thumb-btn rotate-thumb" data-idx="${idx}" title="Rotate 90°">&#x21BB;</button>`}
+          <button type="button" class="thumb-btn remove-thumb" data-idx="${idx}" title="Remove file">&times;</button>
         </div>
       </div>
       <div class="thumb-img-container">
-        <img src="${url}" style="transform:rotate(${rot}deg) scale(${scale});" alt="${file.name || 'Document'}" />
+        ${previewHtml}
       </div>
     `;
 
@@ -330,6 +383,7 @@ function openVerificationModal(mode = "verify") {
   if (overlay) {
     overlay.classList.remove("hidden");
     overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
   }
   switchMode(mode);
 }
@@ -338,6 +392,7 @@ function closeVerificationModal() {
   if (overlay) {
     overlay.classList.add("hidden");
     overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
   }
   resetState();
 }
@@ -800,6 +855,12 @@ if (overlay) {
     if (event.target === overlay) closeVerificationModal();
   });
 }
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && overlay && !overlay.classList.contains("hidden")) {
+    closeVerificationModal();
+  }
+});
 
 // Developer / Trainer Mode Unlock Handler (Hidden from general clients by default)
 let devModeActive = false;
